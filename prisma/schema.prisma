@@ -1,0 +1,175 @@
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+
+datasource db {
+  provider = "mysql"
+}
+
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+
+  carts     Cart[]
+  orders    Order[]
+  addresses Address[]
+
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model Category {
+  id            Int           @id @default(autoincrement())
+  name          String
+  slug          String        @unique
+  image         String?
+
+  subCategories SubCategory[]
+
+  createdAt     DateTime       @default(now())
+}
+
+model SubCategory {
+  id          Int       @id @default(autoincrement())
+  name        String
+  slug        String    @unique
+  image       String?
+
+  categoryId  Int
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  products    Product[]
+
+  createdAt   DateTime  @default(now())
+}
+
+model Product {
+  id             Int          @id @default(autoincrement())
+
+  name           String
+  slug           String       @unique
+  shortDescription String
+  description     String
+
+  price          Float
+  mrp            Float
+
+  stock          Int
+
+  sku            String   @unique
+
+  brand          String?
+
+  image          String
+
+  isTopSeller    Boolean      @default(false)
+
+  rating         Float        @default(0)
+
+  reviews        Int          @default(0)
+
+  isFeatured       Boolean  @default(false)
+
+  subCategoryId  Int
+  subCategory    SubCategory  @relation(fields: [subCategoryId], references: [id], onDelete: Cascade)
+
+  cartItems        CartItem[]
+
+  orderItems       OrderItem[]
+
+  createdAt        DateTime @default(now())
+}
+
+model Cart {
+  id        Int       @id @default(autoincrement())
+
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  items     CartItem[]
+
+  createdAt DateTime  @default(now())
+}
+
+
+model CartItem {
+  id        Int      @id @default(autoincrement())
+
+  cartId    Int
+  productId Int
+
+  quantity  Int
+
+  cart       Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+
+model Address {
+  id         Int      @id @default(autoincrement())
+
+  fullName   String
+  phone      String
+
+  address    String
+
+  city       String
+
+  state      String
+
+  pincode    String
+
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  orders     Order[]
+}
+
+model Order {
+  id             Int       @id @default(autoincrement())
+
+  total          Float
+
+  paymentStatus  String
+
+  orderStatus    String
+
+  userId         Int
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  addressId      Int
+  address        Address   @relation(fields: [addressId], references: [id])
+
+  items          OrderItem[]
+
+  createdAt      DateTime @default(now())
+}
+
+
+
+model OrderItem {
+
+  id         Int @id @default(autoincrement())
+
+  quantity   Int
+
+  price      Float
+
+  orderId    Int
+  productId  Int
+
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  product     Product  @relation(fields: [productId], references: [id])
+}
